@@ -1,0 +1,125 @@
+THEATRE ELECTRICS PM — DEPLOYMENT GUIDE
+Supabase + Vercel Setup (Free, ~15 minutes total)
+=================================================
+
+
+STEP 1 — Create your Supabase database
+---------------------------------------
+
+1. Go to https://supabase.com and sign up (free)
+
+2. Click "New Project"
+   - Name: theatre-pm
+   - Set a database password (save it)
+   - Choose nearest region
+   - Click "Create new project" (takes ~2 min)
+
+3. Once ready, click "SQL Editor" in the left sidebar
+
+4. Click "New Query"
+
+5. Open the file "supabase-schema.sql" (in this package)
+   Paste the entire contents and click "Run"
+   You should see: "Success. No rows returned"
+
+6. Go to Project Settings > API (gear icon, left sidebar)
+   Copy and save these two values:
+     - Project URL  (e.g. https://abcdefgh.supabase.co)
+     - anon / public key  (long string starting with eyJ...)
+
+
+STEP 2 — Set up your project
+------------------------------
+
+You need Node.js installed: https://nodejs.org (download LTS)
+
+Open Terminal (Mac) or Command Prompt (Windows) and run:
+
+  npx create-next-app@14.2.5 theatre-pm --js --tailwind --app --no-src-dir --import-alias "@/*"
+  cd theatre-pm
+  npm install @supabase/supabase-js
+
+Now replace the generated files with files from this package:
+  - Copy page.js     ->  replace  app/page.js
+  - Copy layout.js   ->  replace  app/layout.js
+  - Copy globals.css ->  replace  app/globals.css
+
+Create your environment file:
+  Mac/Linux:  cp .env.local.example .env.local
+  Windows:    copy .env.local.example .env.local
+
+Open .env.local in any text editor and fill in:
+  NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT-ID.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...your-anon-key...
+
+Test it locally:
+  npm run dev
+
+Open http://localhost:3000 — the app should load!
+
+
+STEP 3 — Deploy to Vercel
+---------------------------
+
+1. Install Git if needed: https://git-scm.com
+
+2. In your terminal (inside the theatre-pm folder):
+     git init
+     git add .
+     git commit -m "Initial deploy"
+
+3. Go to https://github.com, create a free account if needed
+   Click "New repository", name it theatre-pm, click "Create"
+   Follow the instructions to push your code
+
+4. Go to https://vercel.com and sign up with your GitHub account
+
+5. Click "Add New Project"
+   Import your theatre-pm repository
+
+6. IMPORTANT: Before clicking Deploy, click "Environment Variables" and add:
+     NEXT_PUBLIC_SUPABASE_URL        = your Supabase project URL
+     NEXT_PUBLIC_SUPABASE_ANON_KEY   = your Supabase anon key
+
+7. Click "Deploy"
+
+Vercel builds in ~2 minutes. You get a URL like:
+  https://theatre-pm-yourname.vercel.app
+
+
+STEP 4 — Add to iPhone home screen
+-------------------------------------
+
+1. Open your Vercel URL in Safari on your iPhone
+2. Tap the Share button (box with arrow pointing up)
+3. Scroll down, tap "Add to Home Screen"
+4. Name it "Electrics PM" and tap "Add"
+
+Done! It appears on your home screen like a native app.
+Your whole team can do the same — everyone shares the same live Supabase database.
+
+
+FILES IN THIS PACKAGE
+----------------------
+  page.js              Main app code  ->  app/page.js
+  layout.js            App layout     ->  app/layout.js
+  globals.css          Styles         ->  app/globals.css
+  supabase-schema.sql  Database setup (used in Step 1)
+  .env.local.example   Environment variables template
+
+
+TROUBLESHOOTING
+----------------
+App shows error loading data:
+  Check .env.local values match Supabase exactly (no spaces, no quotes)
+
+Vercel build fails:
+  Make sure env vars are set in Vercel dashboard settings
+
+Database error on first load:
+  Make sure you ran the full SQL schema in Step 1
+
+The free tier covers:
+  Supabase: 500MB storage, 2GB bandwidth/month
+  Vercel: 100GB bandwidth, unlimited deploys
+  Both are free forever for this scale of usage.
